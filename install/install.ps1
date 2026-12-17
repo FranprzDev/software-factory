@@ -104,8 +104,13 @@ function Install-AgentrailFactory {
     # this repository, so a substituted archive fails here even when its checksum matches a
     # substituted SHA256SUMS.
     if (Get-Command gh -ErrorAction SilentlyContinue) {
-      & gh attestation verify $zip --repo $repository
-      if ($LASTEXITCODE -ne 0) { throw "factory-install: could not verify the build provenance of $archive against $repository" }
+      # The source ref and signer workflow pin the attestation to this release's tag and to the
+      # workflow that builds it, so a compromised mirror cannot substitute an older attested
+      # archive for the version being installed.
+      & gh attestation verify $zip --repo $repository `
+        --source-ref "refs/tags/v$Version" `
+        --signer-workflow "$repository/.github/workflows/release.yml" | Out-Null
+      if ($LASTEXITCODE -ne 0) { throw "factory-install: could not verify the build provenance of $archive against $repository (run gh auth login if gh is not signed in)" }
       Say 'provenance verified'
     } elseif ($AllowUnverified) {
       Say 'warning: gh is not installed, so the release provenance was not verified'

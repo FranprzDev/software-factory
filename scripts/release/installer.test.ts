@@ -270,7 +270,7 @@ describe.skipIf(process.platform === "win32")("install.sh", () => {
       expect(result.code).toBe(0);
       expect(result.stdout).toContain("provenance verified");
       expect(readFileSync(passing.log, "utf8").trim()).toMatch(
-        /^attestation verify \S*factory-9\.9\.9-\S+\.tar\.gz --repo agentrail-co\/software-factory$/,
+        /^attestation verify \S*factory-9\.9\.9-\S+\.tar\.gz --repo agentrail-co\/software-factory --source-ref refs\/tags\/v9\.9\.9 --signer-workflow agentrail-co\/software-factory\/\.github\/workflows\/release\.yml$/,
       );
       expect(existsSync(join(installDir, "factory"))).toBe(true);
     } finally {
@@ -420,7 +420,7 @@ describe.skipIf(!pwsh)("install.ps1", () => {
       expect(result.code).toBe(0);
       expect(result.stdout).toContain("provenance verified");
       expect(readFileSync(passing.log, "utf8").trim()).toMatch(
-        /attestation verify .*\.zip --repo agentrail-co\/software-factory$/,
+        /attestation verify .*\.zip --repo agentrail-co\/software-factory --source-ref refs\/tags\/v9\.9\.9 --signer-workflow agentrail-co\/software-factory\/\.github\/workflows\/release\.yml$/,
       );
       expect(existsSync(join(current, "bin/factory.exe"))).toBe(true);
     } finally {

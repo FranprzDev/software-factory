@@ -165,7 +165,12 @@ detect_target() {
 verify_provenance() {
   if command -v gh >/dev/null 2>&1; then
     # gh's own error stays visible: it names the fix when the CLI is installed but not signed in.
-    gh attestation verify "$1" --repo "$REPOSITORY" >/dev/null ||
+    # The source ref and signer workflow pin the attestation to this release's tag and to the
+    # workflow that builds it, so a compromised mirror cannot substitute an older attested
+    # archive for the version being installed.
+    gh attestation verify "$1" --repo "$REPOSITORY" \
+      --source-ref "refs/tags/v$version" \
+      --signer-workflow "$REPOSITORY/.github/workflows/release.yml" >/dev/null ||
       die "could not verify the build provenance of $1 against $REPOSITORY (run gh auth login if gh is not signed in)"
     say "provenance verified"
     return 0
