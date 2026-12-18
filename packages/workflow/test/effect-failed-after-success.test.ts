@@ -33,7 +33,11 @@ describe("effect.failed delivered after the effect succeeded", () => {
     await t.drain();
 
     const events = (await t.events(runId)) as EventEnvelope[];
-    const succeeded = events.find((e) => e.type === "effect.succeeded");
+    const succeeded = events.find(
+      (e) =>
+        e.type === "effect.succeeded" &&
+        (e.payload as { effect: string }).effect === "github.merge_pull_request",
+    );
     if (!succeeded) throw new Error("missing succeeded in the log");
     const payload = succeeded.payload as {
       idempotencyKey: string;
