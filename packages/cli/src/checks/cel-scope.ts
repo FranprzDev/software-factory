@@ -203,7 +203,11 @@ function addRunner(
 ) {
   const found = runnerNames.map((n) => (n === undefined ? undefined : runnerShape(ws, n)));
   if (found.length === 0 || found.some((s) => s === undefined)) {
-    hints.set("runner", NO_RUNNER);
+    // One file on its own can't see factory.yaml's `defaults.runner` or the runner's file, so the
+    // shape is unknown here rather than missing: `dyn` type-checks the template without inventing
+    // fields the runner may not have. Whole-directory validation still reports the gap.
+    if (ws.single) shapes.runner = "dyn";
+    else hints.set("runner", NO_RUNNER);
     return;
   }
   const all = found as CelShape[];
