@@ -75,11 +75,15 @@ export type CostWaterfallProps = {
 const dollars = (n: number) => `$${n === 0 ? "0" : n < 0.01 ? n.toFixed(4) : n < 1 ? n.toFixed(3) : n.toFixed(2)}`;
 const tokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n));
 
-function ms(d: number): string {
+export function ms(d: number): string {
   if (d < 1000) return `${Math.round(d)}ms`;
-  if (d < 60_000) return `${(d / 1000).toFixed(d < 10_000 ? 1 : 0)}s`;
-  const m = Math.floor(d / 60_000);
-  return `${m}m ${Math.round((d % 60_000) / 1000)}s`;
+  // Round to the precision shown before splitting the minutes off: rounding the remainder after
+  // the split prints "1m 60s" and "60s".
+  const tenths = d < 10_000;
+  const shown = tenths ? Math.round(d / 100) / 10 : Math.round(d / 1000);
+  if (shown < 60) return `${shown.toFixed(tenths ? 1 : 0)}s`;
+  const total = Math.round(shown);
+  return `${Math.floor(total / 60)}m ${total % 60}s`;
 }
 
 type Sum = { cost: number; tokens: number; tin: number; tout: number };

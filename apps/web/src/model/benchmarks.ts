@@ -56,10 +56,13 @@ export function formatBenchmarkCost(usd: number | null): string {
 export function formatBenchmarkLatency(ms: number | null): string {
   if (ms === null) return "—";
   if (ms < 1000) return `${Math.round(ms)}ms`;
-  const s = ms / 1000;
-  if (s < 60) return `${s.toFixed(1)}s`;
-  const m = Math.floor(s / 60);
-  const rem = Math.round(s % 60);
+  // Round to the unit shown before splitting: rounding the remainder after the split prints
+  // "1m 60s" and "60.0s".
+  const tenths = Math.round(ms / 100);
+  if (tenths < 600) return `${(tenths / 10).toFixed(1)}s`;
+  const total = Math.round(tenths / 10);
+  const m = Math.floor(total / 60);
+  const rem = total % 60;
   return rem > 0 ? `${m}m ${rem}s` : `${m}m`;
 }
 
