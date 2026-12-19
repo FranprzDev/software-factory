@@ -424,6 +424,15 @@ export type Current =
     }
   | { kind: "none" };
 
+/**
+ * The version of the run projection's row: bumped when its fold starts recording something a row
+ * stored before it lacks. A store written before version 2 holds rows whose `usage` entries carry
+ * no attempt (`usageKeys`), and a redelivered completion of one of those attempts would charge the
+ * run twice. The projection is per stream, and each stream's row is folded from the log once when
+ * its marker is below this one, so the keys are recovered and `replay` agrees with the store.
+ */
+export const RUN_VIEW_VERSION = 2;
+
 export type RunView = WaitJournal & {
   loop?: ActiveLoop;
   loopResults?: Record<string, LoopCompletedPayload>;
@@ -529,7 +538,8 @@ export type RunView = WaitJournal & {
   /**
    * The stage attempt each entry of `usage` was recorded from, in the same order: an attempt
    * charges the run once, however many times its completion is delivered. Absent in a view stored
-   * before it, whose entries are keyed empty and so charge nothing twice.
+   * before it; `RUN_VIEW_VERSION` folds such a view from the log once on upgrade, so its entries
+   * carry their attempt too and a redelivered pre-upgrade completion is not charged again.
    */
   usageKeys?: string[];
   /**
@@ -1009,6 +1019,9 @@ export function reduceRun(
       // Every branch's spend counts against the run's budget, once per attempt: a completion
       // delivered twice does not charge the run for the same work again.
       if (e.payload.usage) {
+        // A view folded at RUN_VIEW_VERSION has a key for every entry it holds. One this engine
+        // may not write (a replica that cannot convert) keeps its entries unkeyed: they charge
+        // the run, and only a delivery of the same attempt is matched.
         s.usageKeys ??= s.usage.map(() => "");
         const counted = s.usageKeys;
         const key = attemptKey(e.payload.stage);
