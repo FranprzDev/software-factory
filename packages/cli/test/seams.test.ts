@@ -150,6 +150,20 @@ describe("one file on its own", () => {
     expect(out.stdout).not.toContain("[unknown-");
     expect(out.stdout).not.toContain("[name-filename-mismatch]");
   });
+
+  it("skips a gate or an approval policy that lives in its own file", () => {
+    const out = run(["validate", "valid-minimal/.factory/workflows/dev.issue-to-pr.yaml"], {
+      cwd: fixtures,
+    });
+    expect(out.stdout).not.toContain("[unknown-gate]");
+    expect(out.stdout).not.toContain("[unknown-approval]");
+  });
+
+  it("still resolves gates when the directory is validated", () => {
+    const out = run(["validate", "valid-minimal"], { cwd: fixtures });
+    expect(out.code).toBe(0);
+    expect(out.stdout).not.toContain("[unknown-gate]");
+  });
 });
 
 describe("exit codes and output", () => {

@@ -85,6 +85,10 @@ const CROSS_FILE: ReadonlySet<Target> = new Set([
   "workflow",
   "rubric",
   "pool",
+  // Gates and approval policies live in `.factory/gates/` and `.factory/approvals/` too, which
+  // `factory init` writes and a single file can't see.
+  "gate",
+  "approval",
 ]);
 
 export function checkReferences(
