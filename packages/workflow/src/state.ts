@@ -527,6 +527,12 @@ export type RunView = WaitJournal & {
   timerSeq: number;
   usage: Usage[];
   /**
+   * The stage attempt each entry of `usage` was recorded from, in the same order: an attempt
+   * charges the run once, however many times its completion is delivered. Absent in a view stored
+   * before it, whose entries are keyed empty and so charge nothing twice.
+   */
+  usageKeys?: string[];
+  /**
    * The fresh time allowance a person granted (`retry` on a run blocked for time): the time
    * budget counts the usage recorded from `usage[from]` on.
    */
@@ -1000,8 +1006,17 @@ export function reduceRun(
         same(s.current.stage, e.payload.stage)
       )
         plan.created = true;
-      // Every branch's spend counts against the run's budget.
-      if (e.payload.usage) s.usage.push(e.payload.usage);
+      // Every branch's spend counts against the run's budget, once per attempt: a completion
+      // delivered twice does not charge the run for the same work again.
+      if (e.payload.usage) {
+        s.usageKeys ??= s.usage.map(() => "");
+        const counted = s.usageKeys;
+        const key = attemptKey(e.payload.stage);
+        if (!counted.includes(key)) {
+          s.usage.push(e.payload.usage);
+          counted.push(key);
+        }
+      }
       if (e.payload.stage.branch !== undefined) {
         const b = branchOf(s, e.payload.stage);
         if (b && e.payload.resume !== undefined) b.resume = e.payload.resume;
