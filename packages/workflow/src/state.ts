@@ -786,6 +786,9 @@ export function reduceRun(
   switch (e.type) {
     case "run.status_changed": {
       const p = e.payload;
+      // A run that reached a terminal status stays there: a status change delivered again after it
+      // (a commit replayed into another node, an event merged back) would reopen a finished run.
+      if (TERMINAL.has(s.status) && !TERMINAL.has(p.to)) break;
       s.status = p.to;
       if (p.reason === undefined) delete s.reason;
       else s.reason = p.reason;
