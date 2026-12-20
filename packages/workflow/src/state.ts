@@ -1573,6 +1573,9 @@ export function reduceRun(
     }
     case "fanout.started": {
       const p = e.payload;
+      // The same start delivered again would rebuild the fanout from its payload and send every
+      // branch that already ran back out on a new attempt, on a new ref, with its artifacts gone.
+      if (s.fanout && same(s.fanout.stage, p.stage)) break;
       const attempts = { ...s.branchAttempts };
       s.fanout = {
         stage: p.stage,
