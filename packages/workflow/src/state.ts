@@ -936,6 +936,10 @@ export function reduceRun(
         }
         break;
       }
+      // A stage starts once per attempt: a start delivered again (a commit replayed into another
+      // node, an event merged back) would pull the run back to a stage nobody is running. A retry
+      // carries the next attempt and still starts.
+      if (p.stage.attempt <= (s.attempts[p.stage.id] ?? 0)) break;
       s.attempts[p.stage.id] = p.stage.attempt;
       s.kinds[p.stage.id] = p.kind;
       if (s.skipped.includes(p.stage.id)) {
