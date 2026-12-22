@@ -89,6 +89,7 @@ export function harnessModelProvider(
   const vendor = model?.split("/")[0];
   return vendor === "anthropic" ||
     vendor === "openai" ||
+    vendor === "gemini" ||
     vendor === "ollama" ||
     vendor === "openai-compatible"
     ? vendor

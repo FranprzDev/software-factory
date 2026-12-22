@@ -580,6 +580,10 @@ describe("policy, models and messages", () => {
     expect(harnessModelProvider("codex")).toBe("openai");
     expect(harnessModelProvider("codex", "ollama/qwen2.5-coder")).toBe("ollama");
     expect(harnessModelProvider("opencode", "ollama/llama3.2")).toBe("ollama");
+    // The proxy serves a gemini upstream, so a gemini selector routes there like the Gemini
+    // CLI's own fixed route does.
+    expect(harnessModelProvider("opencode", "gemini/gemini-3-pro")).toBe("gemini");
+    expect(harnessModelProvider("pi", "gemini/gemini-3-flash")).toBe("gemini");
     expect(harnessModelProvider("pi", "openai-compatible/Qwen/Qwen2.5-Coder-32B")).toBe(
       "openai-compatible",
     );
